@@ -113,6 +113,31 @@ function formatCalendarDiff(fixed: Moment, moving: Moment, direction: 'forward' 
   return formatted;
 }
 
+function usesCalendarFormat(customFormat: string): boolean {
+  if (customFormat === 'auto') {
+    return true;
+  }
+  const tokens = customFormat.replace(/\[[^\]]*\]/g, '');
+  return /M/.test(tokens) && /[Dd]/.test(tokens);
+}
+
+function formatDuration(
+  fixed: Moment,
+  moving: Moment,
+  direction: 'forward' | 'backward',
+  timeDiff: moment.Duration,
+  customFormat: string
+): string {
+  let duration = timeDiff;
+  if (usesCalendarFormat(customFormat)) {
+    const parts = getCalendarDiff(fixed, moving, direction);
+    duration = moment.duration(parts);
+    duration.asMonths = () => parts.years * 12 + parts.months;
+  }
+
+  return customFormat === 'auto' ? (duration as any).format() : (duration as any).format(customFormat);
+}
+
 function getCountdownText({
   countdownSettings,
   targetTime,
@@ -127,12 +152,8 @@ function getCountdownText({
     return countdownSettings.endText;
   }
 
-  if (countdownSettings.customFormat === 'auto') {
-    return (timeDiff as any).format();
-  }
-
   if (countdownSettings.customFormat) {
-    return (timeDiff as any).format(countdownSettings.customFormat);
+    return formatDuration(targetTime, now, 'backward', timeDiff, countdownSettings.customFormat);
   }
 
   return formatCalendarDiff(targetTime, now, 'backward');
@@ -152,12 +173,8 @@ function getCountupText({
     return countupSettings.beginText;
   }
 
-  if (countupSettings.customFormat === 'auto') {
-    return (timeDiff as any).format();
-  }
-
   if (countupSettings.customFormat) {
-    return (timeDiff as any).format(countupSettings.customFormat);
+    return formatDuration(targetTime, now, 'forward', timeDiff, countupSettings.customFormat);
   }
 
   return formatCalendarDiff(targetTime, now, 'forward');
