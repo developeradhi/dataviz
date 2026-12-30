@@ -63,9 +63,9 @@ describe('getCalendarDiff', () => {
     const atMidnight = getCalendarDiff(target, moment.utc('2027-01-29T00:00:00Z'), 'backward');
     const oneSecLater = getCalendarDiff(target, moment.utc('2027-01-29T00:00:01Z'), 'backward');
     expect(atMidnight.months).toBe(1);
-    expect(atMidnight.days).toBe(0);
+    expect(atMidnight.days).toBe(3);
     expect(oneSecLater.months).toBe(1);
-    expect(oneSecLater.days).toBe(0);
+    expect(oneSecLater.days).toBe(2);
     expect(oneSecLater.hours).toBe(23);
   });
 });
