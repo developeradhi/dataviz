@@ -37,25 +37,79 @@ function getStrings() {
   };
 }
 
-export function getCalendarDiff(start: Moment, end: Moment) {
-  const cursor = start.clone();
-  const years = end.diff(cursor, 'years');
-  cursor.add(years, 'years');
-  const months = end.diff(cursor, 'months');
-  cursor.add(months, 'months');
-  const days = end.diff(cursor, 'days');
-  cursor.add(days, 'days');
-  const hours = end.diff(cursor, 'hours');
-  cursor.add(hours, 'hours');
-  const minutes = end.diff(cursor, 'minutes');
-  cursor.add(minutes, 'minutes');
-  const seconds = end.diff(cursor, 'seconds');
+function alignToClockZone(value: Moment, clock: Moment): Moment {
+  const zone = clock.tz();
+  if (zone) {
+    return value.clone().tz(zone);
+  }
+  if (clock.isUTC()) {
+    return value.clone().utc();
+  }
+  return value.clone().utcOffset(clock.utcOffset());
+}
+
+function stepCount(
+  anchor: Moment,
+  other: Moment,
+  sign: 1 | -1,
+  unit: 'years' | 'months' | 'days',
+  baseYears: number,
+  baseMonths: number
+): number {
+  const doesNotPass = (candidate: Moment) =>
+    sign === 1 ? candidate.isSameOrBefore(other) : candidate.isSameOrAfter(other);
+
+  const at = (count: number) => {
+    const c = anchor.clone();
+    if (unit === 'years') {
+      return c.add(sign * count, 'years');
+    }
+    if (unit === 'months') {
+      return c.add(sign * baseYears, 'years').add(sign * count, 'months');
+    }
+    return c
+      .add(sign * baseYears, 'years')
+      .add(sign * baseMonths, 'months')
+      .add(sign * count, 'days');
+  };
+
+  let count = 0;
+  if (unit === 'years') {
+    count = Math.max(0, Math.abs(other.diff(anchor, 'years')) - 1);
+  }
+  while (doesNotPass(at(count + 1))) {
+    count++;
+  }
+  while (count > 0 && !doesNotPass(at(count))) {
+    count--;
+  }
+  return count;
+}
+
+export function getCalendarDiff(fixed: Moment, moving: Moment, direction: 'forward' | 'backward') {
+  const anchor = alignToClockZone(fixed, moving);
+  const sign: 1 | -1 = direction === 'forward' ? 1 : -1;
+
+  const years = stepCount(anchor, moving, sign, 'years', 0, 0);
+  const months = stepCount(anchor, moving, sign, 'months', years, 0);
+  const days = stepCount(anchor, moving, sign, 'days', years, months);
+
+  const cursor = anchor
+    .clone()
+    .add(sign * years, 'years')
+    .add(sign * months, 'months')
+    .add(sign * days, 'days');
+
+  const remainingSeconds = Math.max(0, Math.floor(Math.abs(moving.valueOf() - cursor.valueOf()) / 1000));
+  const hours = Math.floor(remainingSeconds / 3600);
+  const minutes = Math.floor((remainingSeconds % 3600) / 60);
+  const seconds = remainingSeconds % 60;
 
   return { years, months, days, hours, minutes, seconds };
 }
 
-function formatCalendarDiff(start: Moment, end: Moment): string {
-  const diff = getCalendarDiff(start, end);
+function formatCalendarDiff(fixed: Moment, moving: Moment, direction: 'forward' | 'backward'): string {
+  const diff = getCalendarDiff(fixed, moving, direction);
   const { oneYear, oneMonth, oneDay, oneHour, oneMinute, oneSecond, years, months, days, hours, minutes, seconds } =
     getStrings();
 
@@ -108,7 +162,7 @@ function getCountdownText({
     return (timeDiff as any).format(countdownSettings.customFormat);
   }
 
-  return formatCalendarDiff(now, targetTime);
+  return formatCalendarDiff(targetTime, now, 'backward');
 }
 
 function getCountupText({
@@ -133,7 +187,7 @@ function getCountupText({
     return (timeDiff as any).format(countupSettings.customFormat);
   }
 
-  return formatCalendarDiff(targetTime, now);
+  return formatCalendarDiff(targetTime, now, 'forward');
 }
 
 function getTimeFormat(clockType: ClockType, timeSettings: TimeSettings): string {
