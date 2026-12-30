@@ -95,17 +95,15 @@ Refresh and time-range requests are displayed and acknowledged; fixture data doe
 
 Run `pnpm playground` from `plugins/`. Open <http://127.0.0.1:4176>. The private `@tooling/renderer-playground` package builds and unpacks the local npm tarball, then serves the standalone entry on loopback. It imports the standalone entry and icons through package exports. Editor hints still use the generated panel specs in the ECharts source tree. Restart it after changing the source.
 
-Choose an example. Change `panel.options.seriesType` from `line` to `bar` in Service traffic. Press Ctrl+Space for suggestions and Tab to accept one. The editor uses the generated panel specs in `src/spec/` for hints. **Copy** copies the panel configuration and `specVersion`. Switching scenarios keeps each draft in memory. Reloading restores the active scenario, theme, time range and edits from the URL. Anyone with the link can read the panel edits and any pasted or refreshed data.
+Choose an example. Change `panel.options.seriesType` from `line` to `bar` in Service traffic. Press Ctrl+Space for suggestions and Tab to accept one. The editor uses the generated panel specs in `src/spec/` for hints. **Copy** copies the panel configuration and `specVersion`. Switching scenarios keeps each draft in memory. Reloading restores the active scenario, theme, time range and edits from the URL. Anyone with the link can read the panel edits and any pasted data.
 
 In Grafana, open **Inspect → JSON → DataFrame JSON (from Query)** and copy the JSON. Choose **Edit or paste data** in the playground, paste over the selected snapshot and click **Apply data**. You can paste the entire array or one frame. The playground groups frames by query refId (default A) and uses the time fields for the range. A single timestamp gets a minute around it. Without timestamps the current range stays in place. You can also edit the full query snapshot.
 
-Only **Grafana TestData** shows **Refresh data**. It reruns the query and replaces the snapshot, including any pasted data, while keeping the panel configuration. The playground passes both parts and the selected theme to the existing v1 renderer.
-
-The local examples run offline. **Grafana TestData** runs a fixed random walk query against a local Grafana instance at `http://127.0.0.1:3010`. It needs a TestData datasource and anonymous query access. Set `GRAFANA_URL` to change the instance or `PORT` to change the playground port.
+All examples run offline. Set `PORT` to change the playground port.
 
 ### Playground browser tests
 
-From `plugins/`, install Chromium once with `pnpm --filter @tooling/renderer-playground exec playwright install chromium`. Run `pnpm --filter @tooling/renderer-playground run e2e` to build the renderer and test the packed npm entry. Playwright starts a separate server on port 4177 and intercepts the TestData request, so no local Grafana instance is needed. After building, use `pnpm --filter @tooling/renderer-playground exec playwright test` to rerun the tests against the existing build.
+From `plugins/`, install Chromium once with `pnpm --filter @tooling/renderer-playground exec playwright install chromium`. Run `pnpm --filter @tooling/renderer-playground run e2e` to build the renderer and test the packed npm entry. Playwright starts a separate server on port 4177. After building, use `pnpm --filter @tooling/renderer-playground exec playwright test` to rerun the tests against the existing build.
 
 ### Performance scenarios
 

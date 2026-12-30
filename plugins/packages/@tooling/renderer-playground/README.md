@@ -2,8 +2,8 @@
 
 Run commands from `plugins/`. Both builds pack the local renderer and consume its npm exports.
 
-- `pnpm playground` serves the editor at <http://127.0.0.1:4176/> with optional Grafana TestData. See the [local setup](../../@plugins/grafana-echarts/docs/renderer.md#panel-playground).
-- `pnpm --filter @tooling/renderer-playground run build:pages` writes the offline examples to `packages/@tooling/renderer-playground/dist/playground/`. Serve the `dist` directory and open `/playground/` to preview it.
+- `pnpm playground` serves the editor at <http://127.0.0.1:4176/>. See the [local setup](../../@plugins/grafana-echarts/docs/renderer.md#panel-playground).
+- `pnpm --filter @tooling/renderer-playground run build:pages` writes the production build to `packages/@tooling/renderer-playground/dist/playground/`. Serve the `dist` directory and open `/playground/` to preview it.
 
 ## GitHub Pages
 
