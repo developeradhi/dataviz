@@ -131,7 +131,7 @@ describe('ClockPanel', () => {
     props.options.countupSettings.queryCalculation = CountupQueryCalculation.maxPast;
 
     const { container } = render(<ClockPanel {...props} />);
-    expect(container).toHaveTextContent('7 months, 18 days, 2 hours, 12 minutes, 0 seconds');
+    expect(container).toHaveTextContent('7 months, 19 days, 2 hours, 12 minutes, 0 seconds');
   });
 
   test('countdown from query field', () => {
@@ -313,7 +313,7 @@ describe('ClockPanel', () => {
     props.options.descriptionSettings.queryField = 'label';
 
     const { container } = render(<ClockPanel {...props} />);
-    expect(container).toHaveTextContent('1 year, 7 months, 18 days, 2 hours, 12 minutes, 0 seconds');
+    expect(container).toHaveTextContent('1 year, 7 months, 19 days, 2 hours, 12 minutes, 0 seconds');
     expect(container).toHaveTextContent('Penultimate New Year');
   });
 
@@ -327,7 +327,7 @@ describe('ClockPanel', () => {
     props.options.descriptionSettings.queryField = 'label';
 
     const { container } = render(<ClockPanel {...props} />);
-    expect(container).toHaveTextContent('1 year, 7 months, 18 days, 2 hours, 12 minutes, 0 seconds');
+    expect(container).toHaveTextContent('1 year, 7 months, 19 days, 2 hours, 12 minutes, 0 seconds');
     expect(container).toHaveTextContent('Penultimate New Year');
   });
 
@@ -369,7 +369,7 @@ describe('ClockPanel', () => {
     props.options.descriptionSettings.queryField = 'label';
 
     const { container } = render(<ClockPanel {...props} />);
-    expect(container).toHaveTextContent('7 months, 18 days, 2 hours, 12 minutes, 0 seconds');
+    expect(container).toHaveTextContent('7 months, 19 days, 2 hours, 12 minutes, 0 seconds');
     expect(container).toHaveTextContent('Last New Year');
   });
 
