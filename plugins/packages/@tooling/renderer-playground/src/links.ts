@@ -27,12 +27,18 @@ const encodedSnapshots = new WeakMap<Snapshot, Promise<string>>();
 
 async function encode(data: unknown) {
 	const blob = new Blob([JSON.stringify(data)]);
-	if (blob.size > maxBytes) throw new Error(tooLarge);
+	if (blob.size > maxBytes) {
+		throw new Error(tooLarge);
+	}
 	const compressed = blob.stream().pipeThrough(new CompressionStream('gzip'));
 	const bytes = new Uint8Array(await new Response(compressed).arrayBuffer());
-	if (bytes.length > maxUrl) throw new Error(tooLarge);
+	if (bytes.length > maxUrl) {
+		throw new Error(tooLarge);
+	}
 	let binary = '';
-	for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+	for (let i = 0; i < bytes.length; i += 8192) {
+		binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+	}
 	return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(padding, '');
 }
 
@@ -45,7 +51,9 @@ function decode(value: string): Promise<unknown> {
 		new TransformStream<Uint8Array, Uint8Array>({
 			transform(chunk, controller) {
 				size += chunk.length;
-				if (size > maxBytes) throw new Error(tooLarge);
+				if (size > maxBytes) {
+					throw new Error(tooLarge);
+				}
 				controller.enqueue(chunk);
 			},
 		})
@@ -64,9 +72,15 @@ async function encodeDraft(base: string, doc: string) {
 	const length = Math.min(base.length, doc.length);
 	let start = 0;
 	let tail = 0;
-	while (start < length && base[start] === doc[start]) start++;
-	while (tail < length - start && base.at(-1 - tail) === doc.at(-1 - tail)) tail++;
-	if (!crypto.subtle || start + tail === 0) return encode(doc);
+	while (start < length && base[start] === doc[start]) {
+		start++;
+	}
+	while (tail < length - start && base.at(-1 - tail) === doc.at(-1 - tail)) {
+		tail++;
+	}
+	if (!crypto.subtle || start + tail === 0) {
+		return encode(doc);
+	}
 	const patch = [await revision(base), start, tail, doc.slice(start, doc.length - tail)];
 	const [delta, full] = await Promise.all([encode(patch), encode(doc)]);
 	return full.length < delta.length ? full : delta;
@@ -74,11 +88,17 @@ async function encodeDraft(base: string, doc: string) {
 
 async function decodeDraft(idx: number, encoded: string) {
 	const draft = await decode(encoded);
-	if (typeof draft === 'string') return draft;
-	if (!Array.isArray(draft)) throw new Error('Invalid panel edit.');
+	if (typeof draft === 'string') {
+		return draft;
+	}
+	if (!Array.isArray(draft)) {
+		throw new Error('Invalid panel edit.');
+	}
 	const [version, start, tail, text] = draft;
 	const base = JSON.stringify(config(idx), null, 2);
-	if (version !== (await revision(base))) throw new Error('This link uses a different version of the scenario.');
+	if (version !== (await revision(base))) {
+		throw new Error('This link uses a different version of the scenario.');
+	}
 	if (
 		!(Number.isInteger(start) && Number.isInteger(tail)) ||
 		start < 0 ||
@@ -92,10 +112,14 @@ async function decodeDraft(idx: number, encoded: string) {
 }
 
 export async function readView(url: URL): Promise<View> {
-	if (url.href.length > maxUrl) throw new Error(tooLarge);
+	if (url.href.length > maxUrl) {
+		throw new Error(tooLarge);
+	}
 	const id = url.searchParams.get('scenario');
 	const idx = id ? ids.indexOf(id) : 0;
-	if (idx < 0) throw new Error('Unknown scenario.');
+	if (idx < 0) {
+		throw new Error('Unknown scenario.');
+	}
 	const params = new URLSearchParams(url.hash.slice(1));
 	const encoded = params.get('data');
 	const edit = params.get('edit');
@@ -112,8 +136,11 @@ export async function viewUrl(base: URL, view: View, theme: string) {
 	const url = new URL(base);
 	url.searchParams.set('scenario', ids[view.idx]);
 	url.searchParams.set('theme', theme);
-	if (view.to && !view.data) url.searchParams.set('to', String(view.to));
-	else url.searchParams.delete('to');
+	if (view.to && !view.data) {
+		url.searchParams.set('to', String(view.to));
+	} else {
+		url.searchParams.delete('to');
+	}
 	// Keep user content in the fragment, outside the HTTP request and referrer.
 	const params = new URLSearchParams();
 	const original = JSON.stringify(config(view.idx), null, 2);
@@ -126,6 +153,8 @@ export async function viewUrl(base: URL, view: View, theme: string) {
 		params.set('data', await encoded);
 	}
 	url.hash = params.toString();
-	if (url.href.length > maxUrl) throw new Error(tooLarge);
+	if (url.href.length > maxUrl) {
+		throw new Error(tooLarge);
+	}
 	return url;
 }

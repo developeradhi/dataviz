@@ -6,9 +6,11 @@ import { linter } from '@codemirror/lint';
 import { Compartment } from '@codemirror/state';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { EditorView, keymap } from '@codemirror/view';
-import type { GrafanaTheme2 } from '@grafana/data';
 import { basicSetup } from 'codemirror';
 import { findNodeAtLocation, format, getLocation, parseTree } from 'jsonc-parser';
+
+import type { GrafanaTheme2 } from '@grafana/data';
+
 import { config } from './examples.ts';
 import type { Hint } from './schema.ts';
 
@@ -138,9 +140,13 @@ function valueOptions({ node, path }: Target, idx: number, add: Add) {
 }
 function complete(c: CompletionContext, idx: number) {
 	const target = completionTarget(c, idx);
-	if (!target) return null;
+	if (!target) {
+		return null;
+	}
 	const range = completionRange(c, target.text);
-	if (!range) return null;
+	if (!range) {
+		return null;
+	}
 	const { from, to, prefix } = range;
 	const options: Completion[] = [];
 	const add: Add = (label, template, detail, type, info) => {
@@ -149,8 +155,11 @@ function complete(c: CompletionContext, idx: number) {
 		}
 		options.push({ label: String(label), apply: insertFormatted(template), detail, type, info });
 	};
-	if (target.property) propertyOptions(target, to, idx, add);
-	else valueOptions(target, idx, add);
+	if (target.property) {
+		propertyOptions(target, to, idx, add);
+	} else {
+		valueOptions(target, idx, add);
+	}
 	if (options.length === 0) {
 		return null;
 	}

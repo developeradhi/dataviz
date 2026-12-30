@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import schema from '@grafana/viz-contract/schemas/viz-spec.schema.json' with { type: 'json' };
+
 import Ajv from 'ajv/dist/2020.js';
+
+import schema from '@grafana/viz-contract/schemas/viz-spec.schema.json' with { type: 'json' };
+
 import { readData } from './src/data.ts';
 import { cases, config, snapshot } from './src/examples.ts';
 import { readView, viewUrl } from './src/links.ts';
@@ -24,7 +27,9 @@ test('only Grafana TestData has a live data source', () => {
 test('every offline playground example produces a v1 renderer input', () => {
 	const validate = new Ajv({ strict: false, validateFormats: false }).compile(schema);
 	for (const [i, scenario] of cases.entries()) {
-		if (scenario.dataSource) continue;
+		if (scenario.dataSource) {
+			continue;
+		}
 		const draft = config(i);
 		assert.deepEqual(Object.keys(draft).sort(), ['panel', 'specVersion']);
 		const data = snapshot(i);
@@ -122,7 +127,9 @@ test('Prometheus buckets arrive in descending order with cumulative counts', () 
 	for (const [i, frame] of frames.entries()) {
 		assert.equal(frame.schema.meta?.type, 'timeseries-multi');
 		assert.equal(frame.data.values[1].length, 1000);
-		if (i > 0) assert.ok(frame.data.values[1].every((n, j) => n <= frames[i - 1].data.values[1][j]));
+		if (i > 0) {
+			assert.ok(frame.data.values[1].every((n, j) => n <= frames[i - 1].data.values[1][j]));
+		}
 	}
 });
 

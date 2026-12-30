@@ -57,7 +57,9 @@ export function canEditSnapshot(data: Snapshot) {
 		for (const frame of result.frames ?? []) {
 			for (const column of frame.data.values) {
 				remaining -= column.length;
-				if (remaining < 0) return false;
+				if (remaining < 0) {
+					return false;
+				}
 			}
 		}
 	}
@@ -67,7 +69,9 @@ export function canEditSnapshot(data: Snapshot) {
 // Inspect → JSON → DataFrame JSON (from Query) exports an array without a dashboard range.
 export function readData(input: unknown, fallbackRange?: Range): Snapshot {
 	if (isSnapshot(input)) {
-		for (const result of Object.values(input.results)) result.frames?.forEach(validateColumns);
+		for (const result of Object.values(input.results)) {
+			result.frames?.forEach(validateColumns);
+		}
 		return input;
 	}
 	const frames: unknown[] = Array.isArray(input) ? input : [input];
@@ -92,15 +96,21 @@ export function readData(input: unknown, fallbackRange?: Range): Snapshot {
 		to += 30000;
 	}
 	const range = from < to ? { from, to } : fallbackRange;
-	if (!range) throw new Error('Supply a time range for untimed data.');
+	if (!range) {
+		throw new Error('Supply a time range for untimed data.');
+	}
 	return { range, capturedAt: Date.now(), results };
 }
 
 function* timestamps(frame: Frame) {
 	for (const [index, field] of frame.schema.fields.entries()) {
-		if (field.type !== 'time') continue;
+		if (field.type !== 'time') {
+			continue;
+		}
 		for (const value of frame.data.values[index]) {
-			if (typeof value === 'number' && Number.isFinite(value)) yield value;
+			if (typeof value === 'number' && Number.isFinite(value)) {
+				yield value;
+			}
 		}
 	}
 }

@@ -52,7 +52,9 @@ function hints(schema: Schema, document: Document): Hint {
 export const root: Record<string, Hint> = {};
 for (const spec of specs) {
 	const panel = hints(spec, spec);
-	if (!panel.props?.fieldConfig) throw new Error(`Missing fieldConfig in ${spec.properties.type.const}`);
+	if (!panel.props?.fieldConfig) {
+		throw new Error(`Missing fieldConfig in ${spec.properties.type.const}`);
+	}
 	panel.props.type = { values: types };
 	panel.props.title = { type: 'string' };
 	panel.props.description = { type: 'string', description: 'Shown in the panel information tooltip.' };

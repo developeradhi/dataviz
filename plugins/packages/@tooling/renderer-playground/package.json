@@ -3,11 +3,11 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "format": "biome format src e2e *.ts",
-    "format:fix": "biome format --write src e2e *.ts",
-    "lint": "biome lint src e2e *.ts",
-    "lint:fix": "biome lint --write src e2e *.ts",
-    "test:ci": "node --test renderer-playground.test.ts",
+    "format": "biome format src e2e *.ts jest.config.cjs biome.json",
+    "format:fix": "biome format --write src e2e *.ts jest.config.cjs biome.json",
+    "lint": "biome check --formatter-enabled=false --error-on-warnings src e2e *.ts jest.config.cjs biome.json",
+    "lint:fix": "biome check --write --formatter-enabled=false --error-on-warnings src e2e *.ts jest.config.cjs biome.json",
+    "test:ci": "node --test renderer-playground.test.ts && jest --runInBand",
     "build:renderer": "pnpm --filter @plugins/grafana-echarts run build:renderer-npm",
     "dev": "pnpm run build:renderer && node unpack.ts && node src/server.ts",
     "e2e": "pnpm run build:renderer && playwright test",
@@ -43,6 +43,11 @@
     "swc-loader": "0.2.7",
     "ts-node": "10.9.2",
     "typescript": "5.9.3",
-    "webpack": "5.108.4"
+    "webpack": "5.108.4",
+    "@swc/jest": "0.2.39",
+    "@testing-library/react": "16.3.3",
+    "@types/jest": "30.0.0",
+    "jest": "30.5.2",
+    "jest-environment-jsdom": "30.5.2"
   }
 }

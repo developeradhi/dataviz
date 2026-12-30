@@ -1,8 +1,8 @@
-import { treemaps } from './treemaps.ts';
 import { flameGraphColumns } from './flamegraph.ts';
 import { indicators } from './indicators.ts';
 import { workloads } from './performance.ts';
 import { studies } from './studies.ts';
+import { treemaps } from './treemaps.ts';
 
 export interface Example {
 	options?: Record<string, unknown>;
@@ -386,8 +386,12 @@ export function snapshot(i: number, rangeEnd?: number) {
 	const { columns, nodes, overlay } = cases[i];
 	const fields = columns?.(from, to) ?? exampleColumns(i, from);
 	const frames = i === 4 ? [] : [frame(fields)];
-	if (overlay) frames.push(frame(overlay(fields)));
-	if (nodes) frames.push(frame(nodes));
+	if (overlay) {
+		frames.push(frame(overlay(fields)));
+	}
+	if (nodes) {
+		frames.push(frame(nodes));
+	}
 	return { range: { from, to }, capturedAt, results: { A: { status: 200, frames } } };
 }
 

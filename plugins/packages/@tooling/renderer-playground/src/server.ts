@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
 import webpack from 'webpack';
 
 import { root } from './schema.ts';
@@ -14,7 +15,9 @@ const tsxFile = /\.tsx$/;
 const dependencies = /node_modules/;
 const port = Number(process.env.PORT || 4176);
 const grafana = new URL(process.env.GRAFANA_URL || 'http://127.0.0.1:3010');
-if (!grafana.pathname.endsWith('/')) grafana.pathname += '/';
+if (!grafana.pathname.endsWith('/')) {
+	grafana.pathname += '/';
+}
 const read = (path: string) => readFileSync(new URL(path, import.meta.url));
 
 // Reuse the sandbox's TableNG loaders, icon resolution and Monaco exclusion.

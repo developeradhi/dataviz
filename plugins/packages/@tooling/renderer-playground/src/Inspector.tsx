@@ -1,12 +1,13 @@
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+
 import type { FieldConfig, GrafanaTheme2 } from '@grafana/data';
-import type { Snapshot } from './data.ts';
-
-type Row = [string, string, number, number | null];
-
 import { applyFieldOverrides, FieldType, toDataFrame } from '@grafana/data';
 import { TableNG } from '@grafana/table';
 import { useTheme2 } from '@grafana/ui';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+
+import type { Snapshot } from './data.ts';
+
+type Row = [string, string, number, number | null];
 
 export function numericRows(data: Snapshot) {
 	const rows: Row[] = [];

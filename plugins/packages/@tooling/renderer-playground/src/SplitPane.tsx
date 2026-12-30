@@ -1,5 +1,6 @@
-import { useSplitter, useTheme2 } from '@grafana/ui';
 import { type ReactNode, useEffect, useState } from 'react';
+
+import { useSplitter, useTheme2 } from '@grafana/ui';
 
 interface Props {
 	direction: 'row' | 'column';
@@ -13,7 +14,9 @@ interface Props {
 function readSize(key: string, fallback: number) {
 	try {
 		const saved = Number(localStorage.getItem(key));
-		if (saved > 0 && saved < 1) return saved;
+		if (saved > 0 && saved < 1) {
+			return saved;
+		}
 	} catch {
 		// Storage can be unavailable in embedded browsers.
 	}

@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+
 import { cases } from '../src/examples.ts';
 
 const timed = /^Rendered in [\d.]+ ms/;
@@ -28,7 +29,9 @@ for (const scenario of cases.filter((c) => !c.dataSource)) {
 	test(`${scenario.group} / ${scenario.label}`, async ({ page }) => {
 		const initial = page.url();
 		await select(page, scenario.label, scenario.description);
-		if (scenario !== cases[0]) await expect(page).not.toHaveURL(initial);
+		if (scenario !== cases[0]) {
+			await expect(page).not.toHaveURL(initial);
+		}
 		await expect(page.getByRole('combobox', { name: 'Scenario' })).toHaveValue(scenario.label);
 		await expect(page.getByRole('button', { name: 'Refresh data' })).toHaveCount(0);
 		if (scenario.label === 'Empty result') {
@@ -255,7 +258,9 @@ test('resize panes, restore sizes on reload and reset with double-click', async 
 	await editor.hover();
 	await page.mouse.down();
 	const rect = await editor.boundingBox();
-	if (!rect) throw new Error('Missing editor handle');
+	if (!rect) {
+		throw new Error('Missing editor handle');
+	}
 	await page.mouse.move(rect.x + 90, rect.y + 60);
 	await page.mouse.up();
 	await preview.focus();

@@ -65,10 +65,14 @@ function sparse(from: number, to: number) {
 	const interval = (to - from) / 720;
 	// Grafana #140586: the first gap is wider than the actual cell interval.
 	for (let col = 1; col <= 720; col++) {
-		if (col === 2 || col % 29 === 0) continue;
+		if (col === 2 || col % 29 === 0) {
+			continue;
+		}
 		for (let row = 0; row < 200; row++) {
 			const count = noise(col * 200 + row);
-			if (count % 4 === 0) continue;
+			if (count % 4 === 0) {
+				continue;
+			}
 			x.push(from + col * interval);
 			lower.push(1.02 ** row);
 			upper.push(1.02 ** (row + 1));
