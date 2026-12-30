@@ -2,13 +2,13 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 
 import { render } from '@grafana/viz-renderer/standalone';
 
-import { viewUrl } from '../links.ts';
+import { viewUrl } from '../utils/links.ts';
 import { usePreview } from './usePreview.ts';
 import { useViewUrl } from './useViewUrl.ts';
 
 jest.mock('@grafana/ui', () => ({ useTheme2: () => ({ colors: { mode: 'dark' } }) }));
 jest.mock('@grafana/viz-renderer/standalone', () => ({ render: jest.fn() }), { virtual: true });
-jest.mock('../links.ts', () => ({ viewUrl: jest.fn() }));
+jest.mock('../utils/links.ts', () => ({ viewUrl: jest.fn() }));
 
 const data = { range: { from: 1, to: 2 }, capturedAt: 2, results: {} };
 

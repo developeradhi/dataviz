@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 
-import { cases } from '../src/examples.ts';
+import { cases } from '../src/examples/catalog.ts';
 
 const timed = /^Rendered in [\d.]+ ms/;
 const withoutWarmup = /^Rendered in [\d.]+ ms$/;

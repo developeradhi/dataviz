@@ -1,4 +1,4 @@
-import type { Column, Example } from './examples.ts';
+import type { Column, Example } from './catalog.ts';
 
 type Branches = Record<string, Record<string, number>>;
 

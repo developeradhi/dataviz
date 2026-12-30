@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 
 import { useTheme2 } from '@grafana/ui';
 
-import type { Snapshot } from '../data.ts';
-import { viewUrl } from '../links.ts';
+import { viewUrl } from '../utils/links.ts';
+import type { Snapshot } from '../utils/snapshot.ts';
 
 export function useViewUrl(idx: number, doc: string, data: Snapshot, source: string, hasTime: boolean) {
   const {

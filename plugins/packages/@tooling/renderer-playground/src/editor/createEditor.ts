@@ -17,7 +17,7 @@ import { findNodeAtLocation, format, getLocation, parseTree } from 'jsonc-parser
 
 import type { GrafanaTheme2 } from '@grafana/data';
 
-import { config } from './examples.ts';
+import { config } from '../examples/catalog.ts';
 import type { Hint } from './schema.ts';
 
 declare const SCHEMA: typeof import('./schema.ts').root;

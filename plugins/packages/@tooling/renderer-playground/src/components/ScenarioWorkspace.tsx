@@ -2,16 +2,16 @@ import { useDeferredValue, useMemo, useState } from 'react';
 
 import { Box, Button, Combobox, Stack, Text } from '@grafana/ui';
 
-import type { Snapshot } from '../data.ts';
-import { type Drafts, pretty } from '../drafts.ts';
-import { cases, config, snapshot } from '../examples.ts';
+import { cases, config, snapshot } from '../examples/catalog.ts';
 import { useViewUrl } from '../hooks/useViewUrl.ts';
-import { Inspector, numericRows } from '../Inspector.tsx';
-import type { View } from '../links.ts';
-import { SplitPane } from '../SplitPane.tsx';
+import { type Drafts, pretty } from '../utils/drafts.ts';
+import type { View } from '../utils/links.ts';
+import type { Snapshot } from '../utils/snapshot.ts';
+import { Inspector, numericRows } from './Inspector.tsx';
 import { PanelPreview } from './PanelPreview.tsx';
 import { PanelSpecEditor } from './PanelSpecEditor.tsx';
 import { QuerySnapshotModal } from './QuerySnapshotModal.tsx';
+import { SplitPane } from './SplitPane.tsx';
 import { PaneHeader, WorkspacePane } from './WorkspacePane.tsx';
 
 const options = cases.map(({ group, label, description }, value) => ({ group, label, description, value }));

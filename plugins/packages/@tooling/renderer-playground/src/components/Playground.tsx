@@ -4,7 +4,7 @@ import { getThemeById } from '@grafana/data';
 import { Box, Button, GlobalStyles, Stack, Text, ThemeContext } from '@grafana/ui';
 import { version } from '@grafana/viz-renderer/standalone';
 
-import type { View } from '../links.ts';
+import type { View } from '../utils/links.ts';
 import { ScenarioWorkspace } from './ScenarioWorkspace.tsx';
 import { ThemeIcon } from './ThemeIcon.tsx';
 

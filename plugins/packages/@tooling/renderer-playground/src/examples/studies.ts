@@ -1,5 +1,5 @@
+import type { Example } from './catalog.ts';
 import { labels, numbers, samples, time } from './columns.ts';
-import type { Example } from './examples.ts';
 
 const dataset = (name: string) => ({
   source: `R datasets · ${name}`,

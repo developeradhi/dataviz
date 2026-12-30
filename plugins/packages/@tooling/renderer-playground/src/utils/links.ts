@@ -1,5 +1,5 @@
-import { readData, type Snapshot } from './data.ts';
-import { cases, config } from './examples.ts';
+import { cases, config } from '../examples/catalog.ts';
+import { readData, type Snapshot } from './snapshot.ts';
 
 // Groups can share labels. Keep links independent of the order of the picker.
 const trailingDash = /-$/;

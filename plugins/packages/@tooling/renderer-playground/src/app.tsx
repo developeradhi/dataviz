@@ -4,7 +4,7 @@ import { cacheStore } from 'react-inlinesvg';
 import icons from '@grafana/viz-renderer/icons.json';
 
 import { Playground } from './components/Playground.tsx';
-import { readView } from './links.ts';
+import { readView } from './utils/links.ts';
 
 declare const CONTROL_ICONS: Record<string, string>;
 

@@ -2,8 +2,8 @@ import { useRef, useState } from 'react';
 
 import { Button, Field, Modal, TextArea } from '@grafana/ui';
 
-import { canEditSnapshot, readData, type Snapshot } from '../data.ts';
-import { pretty } from '../drafts.ts';
+import { pretty } from '../utils/drafts.ts';
+import { canEditSnapshot, readData, type Snapshot } from '../utils/snapshot.ts';
 
 export function QuerySnapshotModal({
   data,

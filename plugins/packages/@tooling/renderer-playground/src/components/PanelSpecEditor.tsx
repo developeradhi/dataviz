@@ -2,9 +2,9 @@ import { useLayoutEffect, useRef, useState } from 'react';
 
 import { Box, Button, Stack, Text, useTheme2 } from '@grafana/ui';
 
-import { type Drafts, pretty } from '../drafts.ts';
-import { createEditor } from '../editor.ts';
-import { config } from '../examples.ts';
+import { createEditor } from '../editor/createEditor.ts';
+import { config } from '../examples/catalog.ts';
+import { type Drafts, pretty } from '../utils/drafts.ts';
 import { PaneHeader, WorkspacePane } from './WorkspacePane.tsx';
 
 export function PanelSpecEditor({

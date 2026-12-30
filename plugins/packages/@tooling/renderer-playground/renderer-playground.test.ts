@@ -6,12 +6,12 @@ import Ajv from 'ajv/dist/2020.js';
 
 import schema from '@grafana/viz-contract/schemas/viz-spec.schema.json' with { type: 'json' };
 
-import { readData } from './src/data.ts';
-import { cases, config, snapshot } from './src/examples.ts';
-import { readView, viewUrl } from './src/links.ts';
-import { workloads } from './src/performance.ts';
-import { root } from './src/schema.ts';
-import { renderColor } from './src/timing.ts';
+import { root } from './src/editor/schema.ts';
+import { cases, config, snapshot } from './src/examples/catalog.ts';
+import { workloads } from './src/examples/performance.ts';
+import { readView, viewUrl } from './src/utils/links.ts';
+import { readData } from './src/utils/snapshot.ts';
+import { renderColor } from './src/utils/timing.ts';
 
 const columnError = /column/;
 const frameError = /DataFrame JSON/;

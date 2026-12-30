@@ -4,7 +4,7 @@ import { applyFieldOverrides, type FieldConfig, FieldType, type GrafanaTheme2, t
 import { TableNG } from '@grafana/table';
 import { useTheme2 } from '@grafana/ui';
 
-import type { Snapshot } from './data.ts';
+import type { Snapshot } from '../utils/snapshot.ts';
 
 type Row = [string, string, number, number | null];
 

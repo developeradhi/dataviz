@@ -22,7 +22,7 @@ export interface Hint {
   props?: Record<string, Hint>;
 }
 
-const directory = new URL('../../../@plugins/grafana-echarts/src/spec/', import.meta.url);
+const directory = new URL('../../../../@plugins/grafana-echarts/src/spec/', import.meta.url);
 const read = (file: string): Document => JSON.parse(readFileSync(new URL(file, directory), 'utf8'));
 const common = read('grafana-common.json');
 const specs = readdirSync(directory)

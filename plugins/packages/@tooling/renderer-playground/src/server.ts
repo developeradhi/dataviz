@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 import webpack from 'webpack';
 
-import { root } from './schema.ts';
+import { root } from './editor/schema.ts';
 
 const tsxFile = /\.tsx$/;
 const dependencies = /node_modules/;
@@ -86,8 +86,8 @@ async function buildEditor() {
 
 const assets = new Map<string, [string, Buffer]>([
   ['/', ['text/html', read('index.html')]],
-  ['/logo.svg', ['image/svg+xml', read('logo.svg')]],
-  ['/style.css', ['text/css', read('style.css')]],
+  ['/logo.svg', ['image/svg+xml', read('assets/logo.svg')]],
+  ['/style.css', ['text/css', read('assets/style.css')]],
   [
     '/inter.woff2',
     [

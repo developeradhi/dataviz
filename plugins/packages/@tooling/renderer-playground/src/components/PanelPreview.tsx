@@ -1,9 +1,9 @@
 import { Box, Text } from '@grafana/ui';
 
-import type { Snapshot } from '../data.ts';
-import type { Example as Scenario } from '../examples.ts';
+import type { Example as Scenario } from '../examples/catalog.ts';
 import { usePreview } from '../hooks/usePreview.ts';
-import { renderColor } from '../timing.ts';
+import type { Snapshot } from '../utils/snapshot.ts';
+import { renderColor } from '../utils/timing.ts';
 import { PanelDescriptionTooltip } from './PanelDescriptionTooltip.tsx';
 import { PaneHeader, WorkspacePane } from './WorkspacePane.tsx';
 

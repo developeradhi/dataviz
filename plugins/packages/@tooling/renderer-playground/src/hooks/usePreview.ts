@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTheme2 } from '@grafana/ui';
 import { type RenderHandle, type RenderState, render } from '@grafana/viz-renderer/standalone';
 
-import type { Snapshot } from '../data.ts';
+import type { Snapshot } from '../utils/snapshot.ts';
 
 const warmedVisualizations = new Set<string>();
 
