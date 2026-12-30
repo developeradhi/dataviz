@@ -2,7 +2,7 @@ import { IconButton, Stack, TextLink, Tooltip } from '@grafana/ui';
 
 import { panelDescription, type Example as Scenario } from '../examples.ts';
 
-export function PanelInfo({
+export function PanelDescriptionTooltip({
   description,
   scenario,
   replaced,

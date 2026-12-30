@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { Box, Stack, Text } from '@grafana/ui';
 
-export function Panel({ children }: { children: ReactNode }) {
+export function WorkspacePane({ children }: { children: ReactNode }) {
   return (
     <Box
       element="section"
@@ -21,7 +21,7 @@ export function Panel({ children }: { children: ReactNode }) {
   );
 }
 
-export function Bar({ title, info, children }: { title: string; info?: ReactNode; children: ReactNode }) {
+export function PaneHeader({ title, info, children }: { title: string; info?: ReactNode; children: ReactNode }) {
   return (
     <Box padding={1}>
       <Stack alignItems="center" wrap="wrap" justifyContent="space-between">

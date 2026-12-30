@@ -5,7 +5,7 @@ import { Button, Field, Modal, TextArea } from '@grafana/ui';
 import { canEditSnapshot, readData, type Snapshot } from '../data.ts';
 import { pretty } from '../drafts.ts';
 
-export function SnapshotModal({
+export function QuerySnapshotModal({
   data,
   onApply,
   onDismiss,

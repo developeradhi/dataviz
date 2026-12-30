@@ -3,28 +3,14 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { render } from '@grafana/viz-renderer/standalone';
 
 import { viewUrl } from '../links.ts';
-import { useExampleData } from './useExampleData.ts';
 import { usePreview } from './usePreview.ts';
 import { useViewUrl } from './useViewUrl.ts';
 
 jest.mock('@grafana/ui', () => ({ useTheme2: () => ({ colors: { mode: 'dark' } }) }));
 jest.mock('@grafana/viz-renderer/standalone', () => ({ render: jest.fn() }), { virtual: true });
-jest.mock('../examples.ts', () => ({ cases: [{ dataSource: 'testdata' }] }));
-jest.mock('../Inspector.tsx', () => ({ numericRows: () => [] }));
 jest.mock('../links.ts', () => ({ viewUrl: jest.fn() }));
 
 const data = { range: { from: 1, to: 2 }, capturedAt: 2, results: {} };
-
-test('failed refresh keeps the shared snapshot available', async () => {
-  const view = { idx: 0, data };
-  const { result } = renderHook(() => useExampleData(view));
-  await waitFor(() => expect(result.current.loading).toBe(false));
-  globalThis.fetch = jest.fn().mockRejectedValue(new Error('offline'));
-  act(() => result.current.refresh());
-  await waitFor(() => expect(result.current.error).toBe('offline'));
-  expect(result.current.data).toEqual(data);
-  expect(result.current.current?.source).toBe('Shared snapshot');
-});
 
 test('an earlier URL failure cannot erase a newer link', async () => {
   let fail!: () => void;
@@ -37,7 +23,7 @@ test('an earlier URL failure cannot erase a newer link', async () => {
         })
     )
     .mockResolvedValueOnce(new URL('/#latest', location.href));
-  const { result, rerender } = renderHook((doc: string) => useViewUrl(0, doc, data, 'Shared snapshot', false, false), {
+  const { result, rerender } = renderHook((doc: string) => useViewUrl(0, doc, data, 'Shared snapshot', false), {
     initialProps: 'old',
   });
   rerender('new');
@@ -52,7 +38,7 @@ test('invalid edits preserve the renderer until unmount', () => {
   const destroy = jest.fn();
   (render as jest.Mock).mockReturnValue({ update, destroy });
   const spec = { specVersion: 1, panel: { type: 'table' } };
-  const { result, rerender, unmount } = renderHook((doc: string) => usePreview(doc, data, false), { initialProps: '' });
+  const { result, rerender, unmount } = renderHook((doc: string) => usePreview(doc, data), { initialProps: '' });
   result.current.chart.current = document.createElement('div');
   rerender(JSON.stringify(spec));
   expect(render).toHaveBeenCalledWith(
@@ -67,9 +53,8 @@ test('invalid edits preserve the renderer until unmount', () => {
   unmount();
   expect(destroy).toHaveBeenCalledTimes(1);
 });
-const originalFetch = globalThis.fetch;
+
 afterEach(() => {
-  globalThis.fetch = originalFetch;
   history.replaceState(null, '', '/');
 });
 
@@ -79,7 +64,7 @@ test('a synchronous renderer failure clears on the next valid preview', () => {
       throw new Error('Unsupported panel');
     })
     .mockReturnValue({ update: jest.fn(), destroy: jest.fn() });
-  const { result, rerender } = renderHook((doc: string) => usePreview(doc, data, false), { initialProps: '' });
+  const { result, rerender } = renderHook((doc: string) => usePreview(doc, data), { initialProps: '' });
   result.current.chart.current = document.createElement('div');
   rerender(JSON.stringify({ specVersion: 1, panel: { type: 'unknown' } }));
   expect(result.current.problem).toBe('Unsupported panel');

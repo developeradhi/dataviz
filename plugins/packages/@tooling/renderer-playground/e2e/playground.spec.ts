@@ -4,7 +4,6 @@ import { cases } from '../src/examples.ts';
 
 const timed = /^Rendered in [\d.]+ ms/;
 const withoutWarmup = /^Rendered in [\d.]+ ms$/;
-const testDataLink = /scenario=line-grafana-testdata.*#data=/;
 
 async function select(page: Page, label: string, description?: string) {
   const picker = page.getByRole('combobox', { name: 'Scenario' });
@@ -25,7 +24,7 @@ test.beforeEach(async ({ page }) => {
   await ready(page);
 });
 
-for (const scenario of cases.filter((c) => !c.dataSource)) {
+for (const scenario of cases) {
   test(`${scenario.group} / ${scenario.label}`, async ({ page }) => {
     const initial = page.url();
     await select(page, scenario.label, scenario.description);
@@ -33,7 +32,6 @@ for (const scenario of cases.filter((c) => !c.dataSource)) {
       await expect(page).not.toHaveURL(initial);
     }
     await expect(page.getByRole('combobox', { name: 'Scenario' })).toHaveValue(scenario.label);
-    await expect(page.getByRole('button', { name: 'Refresh data' })).toHaveCount(0);
     if (scenario.label === 'Empty result') {
       await expect(page.getByRole('status')).toHaveText('No data');
     } else {
@@ -129,30 +127,6 @@ test('Inspect data survives reload, stays out of requests and clears on scenario
   await expect(page).toHaveURL(link.href);
 });
 
-test('TestData shares a frozen response until the user refreshes', async ({ page }) => {
-  let requests = 0;
-  await page.route('**/live', (route) =>
-    route.fulfill({
-      json: {
-        range: { from: 1700000000000, to: 1700000060000 },
-        capturedAt: 1700000060000,
-        results: { A: { status: 200, frames: [frame(++requests * 20)] } },
-      },
-    })
-  );
-  await select(page, 'Grafana TestData');
-  await expect(page).toHaveURL(testDataLink);
-  const first = page.url();
-  await page.reload();
-  await ready(page);
-  expect(requests).toBe(1);
-  await page.getByRole('button', { name: 'Refresh data' }).click();
-  await expect(page).not.toHaveURL(first);
-  await ready(page);
-  expect(requests).toBe(2);
-  expect(JSON.parse(await (await openSnapshot(page)).inputValue()).results.A.frames).toEqual([frame(40)]);
-});
-
 test('a damaged share link offers a working route back to the default view', async ({ page }) => {
   await page.goto('/#data=invalid');
   await expect(page.getByRole('alert')).toContainText('Could not open');
@@ -186,33 +160,6 @@ test('large snapshots open empty and still accept pasted frames', async ({ page 
   await page.getByRole('button', { name: 'Apply data' }).click();
   await expect(page).toHaveURL((url) => url.hash.startsWith('#data='));
   expect(JSON.parse(await (await openSnapshot(page)).inputValue()).results.A.frames).toEqual([frame(72)]);
-});
-
-test('failed refresh leaves the current panel editable with the previous data', async ({ page }) => {
-  await page.route('**/live', (route) =>
-    route.fulfill({
-      json: {
-        range: { from: 1700000000000, to: 1700000060000 },
-        capturedAt: 1700000060000,
-        results: { A: { frames: [frame(40)] } },
-      },
-    })
-  );
-  await select(page, 'Grafana TestData');
-  await ready(page);
-  await page.route('**/live', (route) => route.fulfill({ status: 502, body: 'Refresh failed' }));
-  await page.getByRole('button', { name: 'Refresh data' }).click();
-  await expect(page.getByRole('alert')).toContainText('Using previous data. Refresh failed');
-  await page.locator('.cm-content').click();
-  await page.keyboard.press('ControlOrMeta+a');
-  await page.keyboard.insertText(
-    JSON.stringify({ specVersion: 1, panel: { type: 'grafana-echartsstat-panel', options: {} } })
-  );
-  await expect(page).toHaveURL((url) => url.hash.startsWith('#edit='));
-  await ready(page);
-  await page.getByRole('button', { name: 'Reset example' }).click();
-  await expect(page).toHaveURL((url) => !url.hash);
-  await expect(page.getByRole('status')).toHaveText('Cannot render');
 });
 
 test('only the first successful draw of each visualization reports a warm-up', async ({ page }) => {

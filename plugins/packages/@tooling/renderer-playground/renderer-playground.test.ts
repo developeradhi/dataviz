@@ -17,19 +17,9 @@ const columnError = /column/;
 const frameError = /DataFrame JSON/;
 const versionError = /different version/;
 
-test('only Grafana TestData has a live data source', () => {
-  assert.deepEqual(
-    cases.filter((item) => item.dataSource).map((item) => item.label),
-    ['Grafana TestData']
-  );
-});
-
-test('every offline playground example produces a v1 renderer input', () => {
+test('every playground example produces a v1 renderer input', () => {
   const validate = new Ajv({ strict: false, validateFormats: false }).compile(schema);
-  for (const [i, scenario] of cases.entries()) {
-    if (scenario.dataSource) {
-      continue;
-    }
+  for (const i of cases.keys()) {
     const draft = config(i);
     assert.deepEqual(Object.keys(draft).sort(), ['panel', 'specVersion']);
     const data = snapshot(i);

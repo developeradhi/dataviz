@@ -19,7 +19,6 @@ export interface Example {
   context?: { text: string; source: string; href: string; simulated?: boolean };
   kind: keyof typeof panels;
   workload?: keyof typeof workloads;
-  dataSource?: 'testdata';
   unit?: string;
   names?: string[];
 }
@@ -288,13 +287,6 @@ export const cases: Example[] = [
     label: 'Deep recursion',
     description: 'Performance: 2,500 stack levels',
     workload: 'stack',
-  },
-  {
-    group: 'Line',
-    label: 'Grafana TestData',
-    description: 'Random walk from local Grafana',
-    kind: 'line',
-    dataSource: 'testdata',
   },
 ];
 export const panels = {

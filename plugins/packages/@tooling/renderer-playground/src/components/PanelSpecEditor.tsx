@@ -5,9 +5,9 @@ import { Box, Button, Stack, Text, useTheme2 } from '@grafana/ui';
 import { type Drafts, pretty } from '../drafts.ts';
 import { createEditor } from '../editor.ts';
 import { config } from '../examples.ts';
-import { Bar, Panel } from './Panel.tsx';
+import { PaneHeader, WorkspacePane } from './WorkspacePane.tsx';
 
-export function Configuration({
+export function PanelSpecEditor({
   idx,
   drafts,
   onChange,
@@ -57,8 +57,8 @@ export function Configuration({
     }
   }
   return (
-    <Panel>
-      <Bar title="Panel configuration">
+    <WorkspacePane>
+      <PaneHeader title="Panel configuration">
         <Stack>
           <Button size="sm" variant="secondary" onClick={format}>
             Format
@@ -67,7 +67,7 @@ export function Configuration({
             Copy
           </Button>
         </Stack>
-      </Bar>
+      </PaneHeader>
       <div className="panel-body" ref={container} />
       <Box paddingX={1} paddingY={0.5}>
         <Stack alignItems="center" justifyContent="space-between" wrap="wrap" rowGap={0.5}>
@@ -84,6 +84,6 @@ export function Configuration({
           </Text>
         </Stack>
       </Box>
-    </Panel>
+    </WorkspacePane>
   );
 }

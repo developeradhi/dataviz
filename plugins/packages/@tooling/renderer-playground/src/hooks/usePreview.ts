@@ -7,7 +7,7 @@ import type { Snapshot } from '../data.ts';
 
 const warmedVisualizations = new Set<string>();
 
-export function usePreview(doc: string, data: Snapshot | undefined, loading: boolean) {
+export function usePreview(doc: string, data: Snapshot) {
   const chart = useRef<HTMLDivElement>(null);
   const handle = useRef<RenderHandle>(null);
   const {
@@ -15,9 +15,6 @@ export function usePreview(doc: string, data: Snapshot | undefined, loading: boo
   } = useTheme2();
   const [state, setState] = useState<RenderState>();
   const request = useMemo(() => {
-    if (!data || loading) {
-      return;
-    }
     try {
       const draft = JSON.parse(doc);
       if (draft?.specVersion !== 1 || !draft.panel?.type || 'data' in draft) {
@@ -27,7 +24,7 @@ export function usePreview(doc: string, data: Snapshot | undefined, loading: boo
     } catch (error) {
       return { problem: error instanceof Error ? error.message : String(error) };
     }
-  }, [doc, data, mode, loading]);
+  }, [doc, data, mode]);
   const [result, setResult] = useState<{
     request: typeof request;
     timing?: { ms: number; warmupMs?: number };
@@ -43,7 +40,7 @@ export function usePreview(doc: string, data: Snapshot | undefined, loading: boo
   );
   useEffect(() => {
     const element = chart.current;
-    if (!(element && request?.spec)) {
+    if (!(element && request.spec)) {
       return;
     }
     const { spec } = request;
@@ -91,7 +88,7 @@ export function usePreview(doc: string, data: Snapshot | undefined, loading: boo
     chart,
     state,
     timing: current?.timing,
-    problem: request?.problem ?? current?.problem,
-    description: request?.spec?.panel.description,
+    problem: request.problem ?? current?.problem,
+    description: request.spec?.panel.description,
   };
 }
