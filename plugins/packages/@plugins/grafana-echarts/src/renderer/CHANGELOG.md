@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.31.1](https://github.com/grafana/dataviz/compare/grafana-echarts-renderer/v0.31.0...grafana-echarts-renderer/v0.31.1) (2026-12-30)
+
+
+### 🐛 Bug Fixes
+
+* **stream:** keep the boundary gap in percent after a panel resize ([#1284](https://github.com/grafana/dataviz/issues/1284)) ([fbef77e](https://github.com/grafana/dataviz/commit/fbef77e1f4e0782dc9ff368119f34dc2e2a1ade1)), refs [#1261](https://github.com/grafana/dataviz/issues/1261)
+
 ## [0.31.0](https://github.com/grafana/dataviz/compare/grafana-echarts-renderer/v0.30.0...grafana-echarts-renderer/v0.31.0) (2026-12-29)
 
 
