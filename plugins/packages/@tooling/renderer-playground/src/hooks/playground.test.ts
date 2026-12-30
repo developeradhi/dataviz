@@ -16,59 +16,74 @@ jest.mock('../links.ts', () => ({ viewUrl: jest.fn() }));
 const data = { range: { from: 1, to: 2 }, capturedAt: 2, results: {} };
 
 test('failed refresh keeps the shared snapshot available', async () => {
-	const view = { idx: 0, data };
-	const { result } = renderHook(() => useExampleData(view));
-	await waitFor(() => expect(result.current.loading).toBe(false));
-	globalThis.fetch = jest.fn().mockRejectedValue(new Error('offline'));
-	act(() => result.current.refresh());
-	await waitFor(() => expect(result.current.error).toBe('offline'));
-	expect(result.current.data).toEqual(data);
-	expect(result.current.current?.source).toBe('Shared snapshot');
+  const view = { idx: 0, data };
+  const { result } = renderHook(() => useExampleData(view));
+  await waitFor(() => expect(result.current.loading).toBe(false));
+  globalThis.fetch = jest.fn().mockRejectedValue(new Error('offline'));
+  act(() => result.current.refresh());
+  await waitFor(() => expect(result.current.error).toBe('offline'));
+  expect(result.current.data).toEqual(data);
+  expect(result.current.current?.source).toBe('Shared snapshot');
 });
 
 test('an earlier URL failure cannot erase a newer link', async () => {
-	let fail!: () => void;
-	jest
-		.mocked(viewUrl)
-		.mockImplementationOnce(
-			() =>
-				new Promise((_, reject) => {
-					fail = reject;
-				})
-		)
-		.mockResolvedValueOnce(new URL('/#latest', location.href));
-	const { result, rerender } = renderHook((doc: string) => useViewUrl(0, doc, data, 'Shared snapshot', false, false), {
-		initialProps: 'old',
-	});
-	rerender('new');
-	await waitFor(() => expect(location.hash).toBe('#latest'));
-	await act(async () => fail());
-	expect(location.hash).toBe('#latest');
-	expect(result.current).toBe('');
+  let fail!: () => void;
+  jest
+    .mocked(viewUrl)
+    .mockImplementationOnce(
+      () =>
+        new Promise((_, reject) => {
+          fail = reject;
+        })
+    )
+    .mockResolvedValueOnce(new URL('/#latest', location.href));
+  const { result, rerender } = renderHook((doc: string) => useViewUrl(0, doc, data, 'Shared snapshot', false, false), {
+    initialProps: 'old',
+  });
+  rerender('new');
+  await waitFor(() => expect(location.hash).toBe('#latest'));
+  await act(async () => fail());
+  expect(location.hash).toBe('#latest');
+  expect(result.current).toBe('');
 });
 
 test('invalid edits preserve the renderer until unmount', () => {
-	const update = jest.fn();
-	const destroy = jest.fn();
-	(render as jest.Mock).mockReturnValue({ update, destroy });
-	const spec = { specVersion: 1, panel: { type: 'table' } };
-	const { result, rerender, unmount } = renderHook((doc: string) => usePreview(doc, data, false), { initialProps: '' });
-	result.current.chart.current = document.createElement('div');
-	rerender(JSON.stringify(spec));
-	expect(render).toHaveBeenCalledWith(
-		result.current.chart.current,
-		{ ...spec, data, theme: 'dark' },
-		expect.any(Object)
-	);
-	rerender('{}');
-	expect(result.current.problem).toContain('specVersion');
-	expect(update).not.toHaveBeenCalled();
-	expect(destroy).not.toHaveBeenCalled();
-	unmount();
-	expect(destroy).toHaveBeenCalledTimes(1);
+  const update = jest.fn();
+  const destroy = jest.fn();
+  (render as jest.Mock).mockReturnValue({ update, destroy });
+  const spec = { specVersion: 1, panel: { type: 'table' } };
+  const { result, rerender, unmount } = renderHook((doc: string) => usePreview(doc, data, false), { initialProps: '' });
+  result.current.chart.current = document.createElement('div');
+  rerender(JSON.stringify(spec));
+  expect(render).toHaveBeenCalledWith(
+    result.current.chart.current,
+    { ...spec, data, theme: 'dark' },
+    expect.any(Object)
+  );
+  rerender('{}');
+  expect(result.current.problem).toContain('specVersion');
+  expect(update).not.toHaveBeenCalled();
+  expect(destroy).not.toHaveBeenCalled();
+  unmount();
+  expect(destroy).toHaveBeenCalledTimes(1);
 });
 const originalFetch = globalThis.fetch;
 afterEach(() => {
-	globalThis.fetch = originalFetch;
-	history.replaceState(null, '', '/');
+  globalThis.fetch = originalFetch;
+  history.replaceState(null, '', '/');
+});
+
+test('a synchronous renderer failure clears on the next valid preview', () => {
+  (render as jest.Mock)
+    .mockImplementationOnce(() => {
+      throw new Error('Unsupported panel');
+    })
+    .mockReturnValue({ update: jest.fn(), destroy: jest.fn() });
+  const { result, rerender } = renderHook((doc: string) => usePreview(doc, data, false), { initialProps: '' });
+  result.current.chart.current = document.createElement('div');
+  rerender(JSON.stringify({ specVersion: 1, panel: { type: 'unknown' } }));
+  expect(result.current.problem).toBe('Unsupported panel');
+  rerender(JSON.stringify({ specVersion: 1, panel: { type: 'table', description: 'Orders' } }));
+  expect(result.current.problem).toBeUndefined();
+  expect(result.current.description).toBe('Orders');
 });
