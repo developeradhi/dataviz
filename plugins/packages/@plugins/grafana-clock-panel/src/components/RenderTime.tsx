@@ -37,6 +37,55 @@ function getStrings() {
   };
 }
 
+export function getCalendarDiff(start: Moment, end: Moment) {
+  const cursor = start.clone();
+  const years = end.diff(cursor, 'years');
+  cursor.add(years, 'years');
+  const months = end.diff(cursor, 'months');
+  cursor.add(months, 'months');
+  const days = end.diff(cursor, 'days');
+  cursor.add(days, 'days');
+  const hours = end.diff(cursor, 'hours');
+  cursor.add(hours, 'hours');
+  const minutes = end.diff(cursor, 'minutes');
+  cursor.add(minutes, 'minutes');
+  const seconds = end.diff(cursor, 'seconds');
+
+  return { years, months, days, hours, minutes, seconds };
+}
+
+function formatCalendarDiff(start: Moment, end: Moment): string {
+  const diff = getCalendarDiff(start, end);
+  const { oneYear, oneMonth, oneDay, oneHour, oneMinute, oneSecond, years, months, days, hours, minutes, seconds } =
+    getStrings();
+
+  let formatted = '';
+  let previous = '';
+
+  if (diff.years > 0) {
+    formatted = diff.years === 1 ? `${oneYear}, ` : diff.years + ` ${years}, `;
+    previous = years;
+  }
+  if (diff.months > 0 || previous === years) {
+    formatted += diff.months === 1 ? `${oneMonth}, ` : diff.months + ` ${months}, `;
+    previous = months;
+  }
+  if (diff.days > 0 || previous === months) {
+    formatted += diff.days === 1 ? `${oneDay}, ` : diff.days + ` ${days}, `;
+    previous = days;
+  }
+  if (diff.hours > 0 || previous === days) {
+    formatted += diff.hours === 1 ? `${oneHour}, ` : diff.hours + ` ${hours}, `;
+    previous = hours;
+  }
+  if (diff.minutes > 0 || previous === hours) {
+    formatted += diff.minutes === 1 ? `${oneMinute}, ` : diff.minutes + ` ${minutes}, `;
+  }
+
+  formatted += diff.seconds === 1 ? `${oneSecond} ` : diff.seconds + ` ${seconds}`;
+  return formatted;
+}
+
 function getCountdownText({
   countdownSettings,
   targetTime,
@@ -46,7 +95,7 @@ function getCountdownText({
   targetTime: Moment;
   now: Moment;
 }): string {
-  let timeDiff = moment.duration(targetTime.diff(now));
+  const timeDiff = moment.duration(targetTime.diff(now));
   if (timeDiff.asSeconds() <= 0) {
     return countdownSettings.endText;
   }
@@ -59,34 +108,7 @@ function getCountdownText({
     return (timeDiff as any).format(countdownSettings.customFormat);
   }
 
-  let formattedTimeLeft = '';
-  let previous = '';
-  const { oneYear, oneMonth, oneDay, oneHour, oneMinute, oneSecond, years, months, days, hours, minutes, seconds } =
-    getStrings();
-
-  if (timeDiff.years() > 0) {
-    formattedTimeLeft = timeDiff.years() === 1 ? `${oneYear}, ` : timeDiff.years() + ` ${years}, `;
-    previous = years;
-  }
-  if (timeDiff.months() > 0 || previous === years) {
-    formattedTimeLeft += timeDiff.months() === 1 ? `${oneMonth}, ` : timeDiff.months() + ` ${months}, `;
-    previous = months;
-  }
-  if (timeDiff.days() > 0 || previous === months) {
-    formattedTimeLeft += timeDiff.days() === 1 ? `${oneDay}, ` : timeDiff.days() + ` ${days}, `;
-    previous = days;
-  }
-  if (timeDiff.hours() > 0 || previous === days) {
-    formattedTimeLeft += timeDiff.hours() === 1 ? `${oneHour}, ` : timeDiff.hours() + ` ${hours}, `;
-    previous = hours;
-  }
-
-  if (timeDiff.minutes() > 0 || previous === hours) {
-    formattedTimeLeft += timeDiff.minutes() === 1 ? `${oneMinute}, ` : timeDiff.minutes() + ` ${minutes}, `;
-  }
-
-  formattedTimeLeft += timeDiff.seconds() === 1 ? `${oneSecond} ` : timeDiff.seconds() + ` ${seconds}`;
-  return formattedTimeLeft;
+  return formatCalendarDiff(now, targetTime);
 }
 
 function getCountupText({
@@ -98,7 +120,7 @@ function getCountupText({
   targetTime: Moment;
   now: Moment;
 }): string {
-  let timeDiff = moment.duration(now.diff(targetTime));
+  const timeDiff = moment.duration(now.diff(targetTime));
   if (timeDiff.asSeconds() <= 0) {
     return countupSettings.beginText;
   }
@@ -111,34 +133,7 @@ function getCountupText({
     return (timeDiff as any).format(countupSettings.customFormat);
   }
 
-  let formattedTimePassed = '';
-  let previous = '';
-  const { oneYear, oneMonth, oneDay, oneHour, oneMinute, oneSecond, years, months, days, hours, minutes, seconds } =
-    getStrings();
-
-  if (timeDiff.years() > 0) {
-    formattedTimePassed = timeDiff.years() === 1 ? `${oneYear}, ` : timeDiff.years() + ` ${years}, `;
-    previous = years;
-  }
-  if (timeDiff.months() > 0 || previous === years) {
-    formattedTimePassed += timeDiff.months() === 1 ? `${oneMonth}, ` : timeDiff.months() + ` ${months}, `;
-    previous = months;
-  }
-  if (timeDiff.days() > 0 || previous === months) {
-    formattedTimePassed += timeDiff.days() === 1 ? `${oneDay}, ` : timeDiff.days() + ` ${days}, `;
-    previous = days;
-  }
-  if (timeDiff.hours() > 0 || previous === days) {
-    formattedTimePassed += timeDiff.hours() === 1 ? `${oneHour}, ` : timeDiff.hours() + ` ${hours}, `;
-    previous = hours;
-  }
-
-  if (timeDiff.minutes() > 0 || previous === hours) {
-    formattedTimePassed += timeDiff.minutes() === 1 ? `${oneMinute}, ` : timeDiff.minutes() + ` ${minutes}, `;
-  }
-
-  formattedTimePassed += timeDiff.seconds() === 1 ? `${oneSecond} ` : timeDiff.seconds() + ` ${seconds}`;
-  return formattedTimePassed;
+  return formatCalendarDiff(targetTime, now);
 }
 
 function getTimeFormat(clockType: ClockType, timeSettings: TimeSettings): string {
