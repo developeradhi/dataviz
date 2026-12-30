@@ -37,7 +37,12 @@ describe('a complete spec', () => {
       const grafanaVersion = require('@grafana/data/package.json').version;
       assert.deepEqual(spec['x-panel'], { ...source['x-panel'], version, grafanaVersion });
 
-      const correct = { type: id, fieldConfig: { defaults: { color: { mode: 'fixed', fixedColor: 'red' } } } };
+      // The check of `delivery.46` tries only an empty value map (`sampleValues`), so this one has a value.
+      const mappings = [{ type: 'value', options: { 0: { text: 'Down' } } }];
+      const correct = {
+        type: id,
+        fieldConfig: { defaults: { color: { mode: 'fixed', fixedColor: 'red' }, mappings } },
+      };
       assert.deepEqual(specErrors(spec, correct), []);
       assert.deepEqual(specErrors(source, correct, [common]), []);
 
