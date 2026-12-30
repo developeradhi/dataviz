@@ -31,22 +31,27 @@ describe('getCalendarDiff', () => {
   it('never produces negative parts across a DST transition', () => {
     const now = moment.tz('2027-03-07 02:30', 'America/New_York');
     const target = moment.tz('2027-03-14 03:10', 'America/New_York');
-    const diff = getCalendarDiff(target, now, 'backward');
-    expect(diff.years).toBeGreaterThanOrEqual(0);
-    expect(diff.months).toBeGreaterThanOrEqual(0);
-    expect(diff.days).toBeGreaterThanOrEqual(0);
-    expect(diff.hours).toBeGreaterThanOrEqual(0);
-    expect(diff.minutes).toBeGreaterThanOrEqual(0);
-    expect(diff.seconds).toBeGreaterThanOrEqual(0);
+    expect(getCalendarDiff(target, now, 'backward')).toEqual({
+      years: 0,
+      months: 0,
+      days: 7,
+      hours: 0,
+      minutes: 40,
+      seconds: 0,
+    });
   });
 
   it('never produces negative parts when dates are in different time zones', () => {
     const now = moment.tz('2020-03-31T23:12:34Z', 'America/Chicago');
     const target = moment.utc('2021-01-01T00:00:00Z');
-    const diff = getCalendarDiff(target, now, 'backward');
-    expect(diff.hours).toBeGreaterThanOrEqual(0);
-    expect(diff.minutes).toBeGreaterThanOrEqual(0);
-    expect(diff.seconds).toBeGreaterThanOrEqual(0);
+    expect(getCalendarDiff(target, now, 'backward')).toEqual({
+      years: 0,
+      months: 8,
+      days: 29,
+      hours: 23,
+      minutes: 47,
+      seconds: 26,
+    });
   });
 
   it('handles month-end countup without exceeding 30 days', () => {
