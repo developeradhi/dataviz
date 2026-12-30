@@ -48,64 +48,37 @@ function alignToClockZone(value: Moment, clock: Moment): Moment {
   return value.clone().utcOffset(clock.utcOffset());
 }
 
-function stepCount(
-  anchor: Moment,
-  other: Moment,
-  sign: 1 | -1,
-  unit: 'years' | 'months' | 'days',
-  baseYears: number,
-  baseMonths: number
-): number {
-  const doesNotPass = (candidate: Moment) =>
-    sign === 1 ? candidate.isSameOrBefore(other) : candidate.isSameOrAfter(other);
-
-  const at = (count: number) => {
-    const c = anchor.clone();
-    if (unit === 'years') {
-      return c.add(sign * count, 'years');
-    }
-    if (unit === 'months') {
-      return c.add(sign * baseYears, 'years').add(sign * count, 'months');
-    }
-    return c
-      .add(sign * baseYears, 'years')
-      .add(sign * baseMonths, 'months')
-      .add(sign * count, 'days');
-  };
-
-  let count = 0;
-  if (unit === 'years') {
-    count = Math.max(0, Math.abs(other.diff(anchor, 'years')) - 1);
-  }
-  while (doesNotPass(at(count + 1))) {
-    count++;
-  }
-  while (count > 0 && !doesNotPass(at(count))) {
-    count--;
-  }
-  return count;
-}
-
 export function getCalendarDiff(fixed: Moment, moving: Moment, direction: 'forward' | 'backward') {
   const anchor = alignToClockZone(fixed, moving);
   const sign: 1 | -1 = direction === 'forward' ? 1 : -1;
+  const doesNotPass = (candidate: Moment) =>
+    sign === 1 ? candidate.isSameOrBefore(moving) : candidate.isSameOrAfter(moving);
 
-  const years = stepCount(anchor, moving, sign, 'years', 0, 0);
-  const months = stepCount(anchor, moving, sign, 'months', years, 0);
-  const days = stepCount(anchor, moving, sign, 'days', years, months);
+  let totalMonths = Math.max(0, Math.abs(moving.diff(anchor, 'months')) - 1);
+  while (doesNotPass(anchor.clone().add(sign * (totalMonths + 1), 'months'))) {
+    totalMonths++;
+  }
+  while (totalMonths > 0 && !doesNotPass(anchor.clone().add(sign * totalMonths, 'months'))) {
+    totalMonths--;
+  }
 
-  const cursor = anchor
-    .clone()
-    .add(sign * years, 'years')
-    .add(sign * months, 'months')
-    .add(sign * days, 'days');
+  const afterMonths = anchor.clone().add(sign * totalMonths, 'months');
+  let days = 0;
+  while (doesNotPass(afterMonths.clone().add(sign * (days + 1), 'days'))) {
+    days++;
+  }
 
+  const cursor = afterMonths.clone().add(sign * days, 'days');
   const remainingSeconds = Math.max(0, Math.floor(Math.abs(moving.valueOf() - cursor.valueOf()) / 1000));
-  const hours = Math.floor(remainingSeconds / 3600);
-  const minutes = Math.floor((remainingSeconds % 3600) / 60);
-  const seconds = remainingSeconds % 60;
 
-  return { years, months, days, hours, minutes, seconds };
+  return {
+    years: Math.floor(totalMonths / 12),
+    months: totalMonths % 12,
+    days,
+    hours: Math.floor(remainingSeconds / 3600),
+    minutes: Math.floor((remainingSeconds % 3600) / 60),
+    seconds: remainingSeconds % 60,
+  };
 }
 
 function formatCalendarDiff(fixed: Moment, moving: Moment, direction: 'forward' | 'backward'): string {

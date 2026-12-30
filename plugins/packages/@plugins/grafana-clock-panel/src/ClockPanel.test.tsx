@@ -145,6 +145,17 @@ describe('ClockPanel', () => {
     expect(container).toHaveTextContent('4 months, 11 days, 21 hours, 48 minutes, 0 seconds');
   });
 
+  test('countdown counts back from target at midnight', () => {
+    jest.setSystemTime(new Date('2027-01-29T00:00:00Z').getTime());
+    const props = getDefaultProps();
+    props.options.mode = ClockMode.countdown;
+    props.options.countdownSettings.source = ClockSource.input;
+    props.options.countdownSettings.endCountdownTime = '2027-03-01T00:00:00Z';
+
+    const { container } = render(<ClockPanel {...props} />);
+    expect(container).toHaveTextContent('1 month, 3 days');
+  });
+
   test('before countup from query field', () => {
     const props = getDefaultProps();
     props.options.mode = ClockMode.countup;

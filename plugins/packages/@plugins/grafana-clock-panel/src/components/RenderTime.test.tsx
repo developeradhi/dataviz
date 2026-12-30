@@ -73,4 +73,17 @@ describe('getCalendarDiff', () => {
     expect(oneSecLater.days).toBe(2);
     expect(oneSecLater.hours).toBe(23);
   });
+
+  it('preserves February 29 when counting across years', () => {
+    const now = moment.utc('2026-12-30T17:33:00Z');
+    const countup = getCalendarDiff(moment.utc('2024-02-29T00:00:00Z'), now, 'forward');
+    expect(countup.years).toBe(2);
+    expect(countup.months).toBe(10);
+    expect(countup.days).toBe(1);
+
+    const countdown = getCalendarDiff(moment.utc('2028-02-29T00:00:00Z'), now, 'backward');
+    expect(countdown.years).toBe(1);
+    expect(countdown.months).toBe(1);
+    expect(countdown.days).toBe(29);
+  });
 });
